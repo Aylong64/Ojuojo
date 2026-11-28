@@ -24,10 +24,51 @@ function fmt(value, digits = 0) {
   return Number(value).toFixed(digits);
 }
 
-async function getJson(url) {
-  const res = await fetch(url);
-  if (!res.ok) throw new Error('HTTP ' + res.status);
-  return res.json();
+function wait(ms) {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
+async function getJson(url, tries = 3) {
+  let lastError;
+
+  for (let attempt = 1; attempt <= tries; attempt++) {
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 10000);
+    let status = 0;
+
+    try {
+      const res = await fetch(url, { signal: controller.signal });
+      status = res.status;
+      const text = await res.text();
+
+      let data = null;
+      try {
+        data = JSON.parse(text);
+      } catch (e) {
+        
+      }
+
+      if (res.ok && data && !data.error) return data;
+
+      const reason = (data && data.reason) || text.trim().slice(0, 80) || 'empty reply';
+      throw new Error('HTTP ' + res.status + ': ' + reason);
+    } catch (err) {
+      lastError = err.name === 'AbortError' ? new Error('the request timed out') : err;
+      if (status === 400) break; // a bad request will not fix itself, don't retry
+      if (attempt < tries) await wait(700 * attempt);
+    } finally {
+      clearTimeout(timeout);
+    }
+  }
+
+  throw lastError;
+}
+
+function checkWeather(data) {
+  if (!data.current || !data.hourly || !data.daily) {
+    throw new Error('the weather reply was missing some data');
+  }
+  return data;
 }
 
 function weatherUrl(lat, lon) {
@@ -84,6 +125,7 @@ function savedTownId() {
 }
 
 const THEME_COLORS = { dark: '#1F1E24', light: '#E9DEC6' };
+
 function applyTheme(theme, remember = false) {
   document.documentElement.setAttribute('data-theme', theme);
   const bar = document.querySelector('meta[name="theme-color"]');
@@ -114,6 +156,8 @@ createApp({
       timer: null,
 
       theme: document.documentElement.getAttribute('data-theme') || 'dark',
+
+      geoTab: 'en',
     };
   },
 
@@ -232,7 +276,7 @@ createApp({
       this.loading = true;
 
       const [w, a] = await Promise.allSettled([
-        getJson(weatherUrl(lat, lon)),
+        getJson(weatherUrl(lat, lon)).then(checkWeather),
         getJson(airUrl(lat, lon)),
       ]);
 
