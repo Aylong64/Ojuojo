@@ -30,26 +30,28 @@
 
 </head>
 <body>
-  <div class="sky" aria-hidden="true">
+<div class="sky" aria-hidden="true">
   <span class="cloud"></span>
   <span class="cloud"></span>
   <span class="cloud"></span>
   <span class="cloud"></span>
   <span class="cloud"></span>
 </div>
+
 <div id="app" class="wrap" v-cloak>
 
   <header>
- <div class="header-top">
+    <div class="header-top">
       <div class="eyebrow">Field log · Ado-Odo/Ota LGA, Ogun State</div>
       <button class="theme-toggle" @click="toggleTheme"
         :aria-label="theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'"
         :title="theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'">{{ theme === 'dark' ? '☀️' : '🌙' }}</button>
     </div>
     <h1>Ojú Ọjọ́ <span>· {{ town.name }}</span></h1>
-    <p class="lede">Live rainfall, weather and air quality for Agbara, Igbesa and the Crawford University area.</p
+    <p class="lede">Live rainfall, weather and air quality for Agbara, Igbesa and the Crawford University area.</p>
   </header>
-<div class="toolbar">
+
+  <div class="toolbar">
     <div class="towns" role="group" aria-label="Choose a town">
       <button v-for="t in TOWNS" :key="t.id" :aria-pressed="t.id === townId" @click="townId = t.id">
         {{ t.name }}
@@ -62,7 +64,7 @@
       </div>
     </div>
   </div>
- 
+
   <p class="notice" role="alert" v-if="errors.weather">
     Couldn't load the weather data ({{ errors.weather }}). <button @click="load">Try again</button>
   </p>
@@ -139,12 +141,16 @@
       </ol>
     </section>
 
-       <section class="panel geo" aria-labelledby="geo-h">
-      <h2 class="label" id="geo-h">Under your feet/ní abẹ́ ẹsẹ̀ rẹ</h2>
-      <p>Agbara and Igbesa sit in southwestern Nigeria within the coastal Dahomey Basin, 
-        where sand, clay, and limestone layers shape both local resources and drainage.</p>
-      <p>Àgbárá àti Ìgbésà wà ní apá gúúsù-ìwọ̀-oòrùn Nàìjíríà láàárín agbègbè etíkun Dahomey Basin, níbi tí àwọn ìpele yanrìn, amọ̀, 
-        àti òkúta limestone ti ń ṣàkóso àwọn ohun àlùmọ́nì àdúgbò àti bí omi ṣe ń ṣàn.</p>
+    <section class="panel geo" aria-labelledby="geo-h">
+      <h2 class="label" id="geo-h">{{ geoTab === 'en' ? 'Under your feet' : 'Ní abẹ́ ẹsẹ̀ rẹ' }}</h2>
+      <div class="tabs" role="tablist" aria-label="Language">
+        <button role="tab" id="geo-tab-en" aria-controls="geo-text" :aria-selected="geoTab === 'en'" @click="geoTab = 'en'">English</button>
+        <button role="tab" id="geo-tab-yo" aria-controls="geo-text" :aria-selected="geoTab === 'yo'" @click="geoTab = 'yo'">Yorùbá</button>
+      </div>
+      <div id="geo-text" role="tabpanel" :aria-labelledby="'geo-tab-' + geoTab" :lang="geoTab">
+        <p v-if="geoTab === 'en'">Agbara and Igbesa sit in southwestern Nigeria within the coastal Dahomey Basin, where sand, clay, and limestone layers shape both local resources and drainage.</p>
+        <p v-else>Àgbárá àti Ìgbésà wà ní apá gúúsù-ìwọ̀-oòrùn Nàìjíríà láàárín agbègbè etíkun Dahomey Basin, níbi tí àwọn ìpele yanrìn, amọ̀, àti òkúta limestone ti ń ṣàkóso àwọn ohun àlùmọ́nì àdúgbò àti bí omi ṣe ń ṣàn.</p>
+      </div>
     </section>
   </main>
 
